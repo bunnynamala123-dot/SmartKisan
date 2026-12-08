@@ -38,6 +38,7 @@ button:focus-visible,input:focus-visible,label:focus-visible{outline:3px solid v
   <div class="side">
     <h1>SmartKisan</h1>
     <p>Clickable front-end prototype of a smart agriculture assistant app for small farmers.</p>
+    <p class="note"><b>Prototype note:</b> all readings, prices and disease results are simulated sample data. The field sensor and cloud database are planned for the next stage. Open this page on a phone for the full-screen app.</p>
   </div>
   <div class="device"><div class="screen" id="screen">
 
@@ -122,7 +123,7 @@ const T = {
     docTitle:'Crop doctor', docSub:'Photo checked on your phone', takePhoto:'Take or choose a photo', orSample:'Or try a sample leaf:', sampleBlast:'Spotted paddy leaf', sampleHealthy:'Healthy paddy leaf',
     checking:'Checking the leaf…', found:'Disease found', healthy:'Leaf looks healthy', blast:'Rice leaf blast', noDisease:'No disease found', match:'Match', stage:'Stage: early',
     todo:'What to do', b1:'Remove and burn badly spotted leaves.', b2:'Avoid extra urea until spots stop spreading.', b3:'Spray the fungicide your agriculture officer recommends.',
-    h1:'Keep checking the crop every week.', h2:'Water as SmartKisan advises.', listen:'Listen', call:'Call Kisan Call Centre', again:'Scan another leaf', demo:'Demo result: the AI model is not connected in this prototype.',
+    h1:'Keep checking the crop every week.', h2:'Water as SmartKisan advises.', listen:'Listen', call:'Call Kisan Call Centre', again:'Scan another leaf', demo:'Demo result using sample data.',
     priceTitle:'Mandi prices', priceSub:'Nearby markets · ₹ per quintal', paddy:'Paddy (common) · Sangareddy', wk:'this week', yours:'Your crops',
     crops:[['Cotton','Siddipet'],['Maize','Medak'],['Red gram','Zaheerabad'],['Tomato','Bowenpally']],
     tip:'Selling tip', tipTxt:'Paddy price has risen for 3 weeks in a row. Compare with the government support price before you sell.',
@@ -145,7 +146,7 @@ const T = {
     docTitle:'పంట వైద్యుడు', docSub:'ఫోటో మీ ఫోన్‌లోనే పరిశీలించబడుతుంది', takePhoto:'ఫోటో తీయండి లేదా ఎంచుకోండి', orSample:'లేదా నమూనా ఆకు ప్రయత్నించండి:', sampleBlast:'మచ్చలున్న వరి ఆకు', sampleHealthy:'ఆరోగ్యమైన వరి ఆకు',
     checking:'ఆకును పరిశీలిస్తోంది…', found:'వ్యాధి కనుగొనబడింది', healthy:'ఆకు ఆరోగ్యంగా ఉంది', blast:'వరి అగ్గి తెగులు', noDisease:'వ్యాధి లేదు', match:'సరిపోలిక', stage:'దశ: ప్రారంభ',
     todo:'ఏమి చేయాలి', b1:'బాగా మచ్చలున్న ఆకులను తీసి కాల్చేయండి.', b2:'మచ్చలు వ్యాపించడం ఆగే వరకు అదనపు యూరియా వేయకండి.', b3:'వ్యవసాయ అధికారి సూచించిన శిలీంద్రనాశినిని పిచికారీ చేయండి.',
-    h1:'ప్రతి వారం పంటను పరిశీలిస్తూ ఉండండి.', h2:'SmartKisan సలహా ప్రకారం నీరు పెట్టండి.', listen:'వినండి', call:'కిసాన్ కాల్ సెంటర్‌కు కాల్ చేయండి', again:'మరో ఆకును స్కాన్ చేయండి', demo:'డెమో ఫలితం: ఈ నమూనాలో AI మోడల్ అనుసంధానించబడలేదు.',
+    h1:'ప్రతి వారం పంటను పరిశీలిస్తూ ఉండండి.', h2:'SmartKisan సలహా ప్రకారం నీరు పెట్టండి.', listen:'వినండి', call:'కిసాన్ కాల్ సెంటర్‌కు కాల్ చేయండి', again:'మరో ఆకును స్కాన్ చేయండి', demo:'నమూనా డేటాతో డెమో ఫలితం.',
     priceTitle:'మండీ ధరలు', priceSub:'దగ్గరి మార్కెట్లు · క్వింటాల్‌కు ₹', paddy:'వరి (సాధారణ) · సంగారెడ్డి', wk:'ఈ వారం', yours:'మీ పంటలు',
     crops:[['పత్తి','సిద్దిపేట'],['మొక్కజొన్న','మెదక్'],['కంది','జహీరాబాద్'],['టమాటా','బోయిన్‌పల్లి']],
     tip:'అమ్మకపు సూచన', tipTxt:'వరి ధర వరుసగా 3 వారాలుగా పెరుగుతోంది. అమ్మే ముందు ప్రభుత్వ మద్దతు ధరతో పోల్చండి.',
