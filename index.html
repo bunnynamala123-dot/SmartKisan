@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f6b3a">
+<title>SmartKisan Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE friendly, practical farm tool. IDEA a real phone app a farmer holds in the field.
+   PICTURE the app itself, full screen on a phone, inside a device frame on a laptop.
+   COLOUR paddy green dominant, harvest amber accent, alert red, rain blue. TYPE Poppins + Noto Sans Telugu.
+   LAYOUT top bar, scrolling cards, fixed bottom tabs. */
+:root{color-scheme:light;--g:#1f6b3a;--g2:#2f7f47;--tint:#e6efe3;--bg:#f3f6ef;--ink:#1d2b1f;--mut:#5d6b5f;--amb:#ffb627;--red:#c2412d;--blue:#2b7bb9;--card:#fff}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font:15px/1.45 Poppins,"Noto Sans Telugu",system-ui,sans-serif;color:var(--ink);background:#dfe8da;overflow:hidden}
+body.te{font-family:"Noto Sans Telugu",Poppins,system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{height:100%;display:flex;align-items:center;justify-content:center;gap:48px;padding:24px}
+.device{width:390px;height:min(844px,calc(100vh - 48px));border-radius:46px;background:#111;padding:12px;box-shadow:0 30px 60px rgba(20,40,20,.25);flex:none}
+.screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.side{max-width:360px}
+.side h1{font-size:40px;line-height:1.05;color:var(--g);margin-bottom:10px}
+.side p{color:var(--mut);margin-bottom:10px}
+.side .note{font-size:13px;background:#fff;border-radius:12px;padding:12px 14px;color:var(--ink)}
+@media(max-width:860px){.side{display:none}}
+@media(max-width:500px){.stage{padding:0}.device{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none}.screen{border-radius:0}}
+</style>
+<div class="stage">
+  <div class="side">
+    <h1>SmartKisan</h1>
+    <p>Clickable front-end prototype of a smart agriculture assistant app for small farmers.</p>
+    <p class="note"><b>Prototype note:</b> all readings, prices and disease results are simulated sample data. The field sensor, cloud database and AI model are planned for the next stage. Open this page on a phone for the full-screen app.</p>
+  </div>
+  <div class="device"><div class="screen" id="screen">
+
+<style>
+.top{background:var(--g);color:#fff;padding:14px 18px 26px;flex:none}
+.top .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top h2{font-size:20px;font-weight:700;line-height:1.2}
+.top small{font-size:12.5px;opacity:.85;display:block}
+.lang{font-size:12px;font-weight:600;background:rgba(255,255,255,.18);border-radius:20px;padding:6px 12px;color:#fff;min-height:32px;flex:none}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7be08f;margin-right:6px;vertical-align:middle}
+main{flex:1;overflow-y:auto;padding:0 14px 90px;margin-top:-14px;scroll-behavior:smooth}
+.card{background:var(--card);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.k{font-size:12px;color:var(--mut);font-weight:500}
+.big{font-size:26px;font-weight:700;line-height:1.15}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border-radius:13px;background:var(--g);color:#fff;font-weight:600;font-size:15px;margin-top:10px}
+.btn.dark{background:#2a1d00}.btn.ghost{background:var(--tint);color:var(--g)}.btn.red{background:var(--red)}
+.btn:active{transform:scale(.98)}
+.advice{background:var(--amb);color:#2a1d00}.advice.ok{background:#cfe9d3;color:#123d21}.advice.run{background:#d6e8f5;color:#0f3552}
+.advice h3{font-size:18px;line-height:1.25;margin:2px 0 4px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.tile{background:#fff;border-radius:15px;padding:11px 6px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.tile .v{font-size:20px;font-weight:700}
+.wx{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:12px;gap:4px}
+.wx b{display:block;font-size:14px}
+.tag{display:inline-block;font-size:11px;background:var(--tint);color:var(--g);border-radius:10px;padding:2px 9px;font-weight:600}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.switch{width:54px;height:32px;border-radius:16px;background:#c9d3c5;position:relative;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch[aria-checked=true]{background:var(--g)}.switch[aria-checked=true]::after{left:25px}
+.list .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #eef1ea;font-size:14px}
+.list .it:last-child{border:0}
+.up{color:#1f8a4c;font-weight:600;font-size:12.5px;white-space:nowrap}.dn{color:var(--red);font-weight:600;font-size:12.5px;white-space:nowrap}
+.step{display:flex;gap:10px;font-size:14px;margin:8px 0}
+.step i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--g);color:#fff;font-style:normal;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+nav{position:absolute;left:0;right:0;bottom:0;height:70px;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #e3e8df;padding-bottom:env(safe-area-inset-bottom)}
+nav button{font-size:11px;color:#7b887d;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.1}
+nav button[aria-current=page]{color:var(--g);font-weight:700}
+nav svg{width:24px;height:24px;fill:currentColor}
+.toast{position:absolute;left:14px;right:14px;bottom:84px;background:#1d2b1f;color:#fff;border-radius:12px;padding:12px 14px;font-size:13.5px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:5}
+.toast.show{opacity:1;transform:none}
+.bar{height:10px;border-radius:5px;background:var(--tint);overflow:hidden;margin-top:8px}
+.bar>span{display:block;height:100%;background:var(--blue);transition:width .9s linear}
+.leaf{display:block;width:100%;height:170px;object-fit:cover;background:#cfe3c4}
+.scanline{position:absolute;left:0;right:0;height:3px;background:var(--amb);box-shadow:0 0 12px var(--amb);animation:scan 1.1s ease-in-out infinite alternate}
+@keyframes scan{from{top:8%}to{top:88%}}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pick button{background:var(--tint);border-radius:13px;padding:10px;font-size:13px;font-weight:600;color:var(--g);min-height:44px}
+.sheet{position:absolute;inset:0;background:rgba(10,20,10,.45);display:flex;align-items:flex-end;z-index:6}
+.sheet>div{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:20px 18px 26px}
+.range{width:100%;accent-color:var(--g);height:32px}
+.sample{font-size:11px;color:var(--mut);text-align:center;margin:4px 0 10px}
+.onb{position:absolute;inset:0;background:var(--g);color:#fff;z-index:7;display:flex;flex-direction:column;justify-content:center;padding:30px 26px}
+.onb h1{font-size:34px;line-height:1.1;margin-bottom:6px}
+.onb p{opacity:.85;margin-bottom:26px}
+.onb button{display:block;width:100%;min-height:54px;border-radius:14px;background:#fff;color:var(--g);font-size:17px;font-weight:700;margin-bottom:12px}
+.onb .seed{width:84px;height:84px;margin-bottom:18px}
+</style>
+
+<header class="top" id="top"></header>
+<main id="main"></main>
+<nav id="nav" aria-label="Main"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="overlay"></div>
+
+  </div></div>
+</div>
+
+<script>
+{
+const T = {
+  en: {
+    hello:'Good morning, Ramesh', field:'Paddy field · 2 acres', online:'Sensor online · updated', sAgo:'s ago',
+    home:'Home', water:'Water', doctor:'Crop doctor', prices:'Prices',
+    advice:'Today’s advice', irrigate:'Irrigate today for 25 minutes', irrigateWhy:'Soil is drier than paddy needs. No rain in the next 2 days.',
+    running:'Pump is running', runningWhy:'Soil moisture is rising. The pump stops by itself.', enough:'Field has enough water', enoughWhy:'No irrigation needed today. Check again tomorrow.',
+    start:'Start pump', stop:'Stop pump', moist:'Soil moisture', temp:'Temperature', hum:'Humidity', low:'Low', ok:'Good', normal:'Normal',
+    weather:'Weather · Sangareddy', days5:'5 days', sun:'Sunny', cloud:'Cloudy', rain:'Rain', dayN:['Sat','Sun','Mon','Tue','Wed'],
+    spots:'Leaf spots on your crop?', spotsSub:'Take a photo, get a remedy', scan:'Scan',
+    irrTitle:'Smart irrigation', irrSub:'Paddy field · Motor 1 (5 HP)', pumpStatus:'Pump status', on:'ON', off:'OFF', autoStop:'Stops automatically in', min:'min', idle:'Ready. Tap the switch to start.',
+    hist:'Soil moisture · last 7 days', target:'Target 35–45%', week:['Sun','Mon','Tue','Wed','Thu','Fri','Today'],
+    sched:'Schedule', s1:'Today · 6:00 am', done:'Done · 20 min', s2:'Today · now', s3:'Tue · 6:00 am', skipped:'Skipped · rain expected', waiting:'Waiting', saved:'Water saved this month', savedN:'2 skipped cycles', savedSub:'Pump runs only when soil and forecast need it',
+    docTitle:'Crop doctor', docSub:'Photo checked on your phone', takePhoto:'Take or choose a photo', orSample:'Or try a sample leaf:', sampleBlast:'Spotted paddy leaf', sampleHealthy:'Healthy paddy leaf',
+    checking:'Checking the leaf…', found:'Disease found', healthy:'Leaf looks healthy', blast:'Rice leaf blast', noDisease:'No disease found', match:'Match', stage:'Stage: early',
+    todo:'What to do', b1:'Remove and burn badly spotted leaves.', b2:'Avoid extra urea until spots stop spreading.', b3:'Spray the fungicide your agriculture officer recommends.',
+    h1:'Keep checking the crop every week.', h2:'Water as SmartKisan advises.', listen:'Listen', call:'Call Kisan Call Centre', again:'Scan another leaf', demo:'Demo result: the AI model is not connected in this prototype.',
+    priceTitle:'Mandi prices', priceSub:'Nearby markets · ₹ per quintal', paddy:'Paddy (common) · Sangareddy', wk:'this week', yours:'Your crops',
+    crops:[['Cotton','Siddipet'],['Maize','Medak'],['Red gram','Zaheerabad'],['Tomato','Bowenpally']],
+    tip:'Selling tip', tipTxt:'Paddy price has risen for 3 weeks in a row. Compare with the government support price before you sell.',
+    alert:'Price alert', alertSub:'Tell me when paddy crosses', setAlert:'Set alert', sample:'Sample data for demonstration',
+    pumpOn:'Pump started. It will stop automatically.', pumpOff:'Pump stopped.', autoOff:'Moisture reached the target. Pump stopped automatically.',
+    alertOn:'Alert set. You will get a notification.', alertOff:'Price alert turned off.', noVoice:'Telugu voice is not installed on this device, so English is used.',
+    callTxt:'Kisan Call Centre (toll-free)', run:'Running', doneS:'Done', close:'Close', welcome:'Welcome to SmartKisan', choose:'Choose your language', lng:'EN / తె'
+  },
+  te: {
+    hello:'శుభోదయం, రమేష్', field:'వరి పొలం · 2 ఎకరాలు', online:'సెన్సార్ ఆన్‌లైన్ · నవీకరణ', sAgo:'సెకన్ల క్రితం',
+    home:'హోమ్', water:'నీరు', doctor:'పంట వైద్యుడు', prices:'ధరలు',
+    advice:'ఈరోజు సలహా', irrigate:'ఈరోజు 25 నిమిషాలు నీరు పెట్టండి', irrigateWhy:'వరికి కావలసిన దానికంటే నేల పొడిగా ఉంది. రాబోయే 2 రోజుల్లో వర్షం లేదు.',
+    running:'పంపు నడుస్తోంది', runningWhy:'నేల తేమ పెరుగుతోంది. పంపు దానంతట అదే ఆగుతుంది.', enough:'పొలంలో సరిపడా నీరు ఉంది', enoughWhy:'ఈరోజు నీరు అవసరం లేదు. రేపు మళ్ళీ చూడండి.',
+    start:'పంపు ప్రారంభించండి', stop:'పంపు ఆపండి', moist:'నేల తేమ', temp:'ఉష్ణోగ్రత', hum:'గాలిలో తేమ', low:'తక్కువ', ok:'బాగుంది', normal:'సాధారణం',
+    weather:'వాతావరణం · సంగారెడ్డి', days5:'5 రోజులు', sun:'ఎండ', cloud:'మేఘాలు', rain:'వర్షం', dayN:['శని','ఆది','సోమ','మంగళ','బుధ'],
+    spots:'మీ పంట ఆకులపై మచ్చలు ఉన్నాయా?', spotsSub:'ఫోటో తీయండి, పరిష్కారం పొందండి', scan:'స్కాన్',
+    irrTitle:'స్మార్ట్ నీటిపారుదల', irrSub:'వరి పొలం · మోటార్ 1 (5 HP)', pumpStatus:'పంపు స్థితి', on:'ఆన్', off:'ఆఫ్', autoStop:'దానంతట అదే ఆగుతుంది:', min:'నిమి.', idle:'సిద్ధంగా ఉంది. ప్రారంభించడానికి స్విచ్ నొక్కండి.',
+    hist:'నేల తేమ · గత 7 రోజులు', target:'లక్ష్యం 35–45%', week:['ఆది','సోమ','మంగళ','బుధ','గురు','శుక్ర','ఈరోజు'],
+    sched:'షెడ్యూల్', s1:'ఈరోజు · ఉదయం 6:00', done:'పూర్తయింది · 20 నిమి.', s2:'ఈరోజు · ఇప్పుడు', s3:'మంగళ · ఉదయం 6:00', skipped:'వర్షం రావచ్చు · దాటవేశాం', waiting:'వేచి ఉంది', saved:'ఈ నెల ఆదా అయిన నీరు', savedN:'2 సార్లు ఆపాం', savedSub:'నేల మరియు వాతావరణం అవసరమైతేనే పంపు నడుస్తుంది',
+    docTitle:'పంట వైద్యుడు', docSub:'ఫోటో మీ ఫోన్‌లోనే పరిశీలించబడుతుంది', takePhoto:'ఫోటో తీయండి లేదా ఎంచుకోండి', orSample:'లేదా నమూనా ఆకు ప్రయత్నించండి:', sampleBlast:'మచ్చలున్న వరి ఆకు', sampleHealthy:'ఆరోగ్యమైన వరి ఆకు',
+    checking:'ఆకును పరిశీలిస్తోంది…', found:'వ్యాధి కనుగొనబడింది', healthy:'ఆకు ఆరోగ్యంగా ఉంది', blast:'వరి అగ్గి తెగులు', noDisease:'వ్యాధి లేదు', match:'సరిపోలిక', stage:'దశ: ప్రారంభ',
+    todo:'ఏమి చేయాలి', b1:'బాగా మచ్చలున్న ఆకులను తీసి కాల్చేయండి.', b2:'మచ్చలు వ్యాపించడం ఆగే వరకు అదనపు యూరియా వేయకండి.', b3:'వ్యవసాయ అధికారి సూచించిన శిలీంద్రనాశినిని పిచికారీ చేయండి.',
+    h1:'ప్రతి వారం పంటను పరిశీలిస్తూ ఉండండి.', h2:'SmartKisan సలహా ప్రకారం నీరు పెట్టండి.', listen:'వినండి', call:'కిసాన్ కాల్ సెంటర్‌కు కాల్ చేయండి', again:'మరో ఆకును స్కాన్ చేయండి', demo:'డెమో ఫలితం: ఈ నమూనాలో AI మోడల్ అనుసంధానించబడలేదు.',
+    priceTitle:'మండీ ధరలు', priceSub:'దగ్గరి మార్కెట్లు · క్వింటాల్‌కు ₹', paddy:'వరి (సాధారణ) · సంగారెడ్డి', wk:'ఈ వారం', yours:'మీ పంటలు',
+    crops:[['పత్తి','సిద్దిపేట'],['మొక్కజొన్న','మెదక్'],['కంది','జహీరాబాద్'],['టమాటా','బోయిన్‌పల్లి']],
+    tip:'అమ్మకపు సూచన', tipTxt:'వరి ధర వరుసగా 3 వారాలుగా పెరుగుతోంది. అమ్మే ముందు ప్రభుత్వ మద్దతు ధరతో పోల్చండి.',
+    alert:'ధర హెచ్చరిక', alertSub:'వరి ధర ఇది దాటితే తెలియజేయండి:', setAlert:'హెచ్చరిక పెట్టండి', sample:'ప్రదర్శన కోసం నమూనా డేటా',
+    pumpOn:'పంపు ప్రారంభమైంది. అది దానంతట అదే ఆగుతుంది.', pumpOff:'పంపు ఆపబడింది.', autoOff:'తేమ లక్ష్యానికి చేరింది. పంపు దానంతట అదే ఆగింది.',
+    alertOn:'హెచ్చరిక పెట్టాం. మీకు సందేశం వస్తుంది.', alertOff:'ధర హెచ్చరిక ఆపబడింది.', noVoice:'ఈ పరికరంలో తెలుగు వాయిస్ లేదు, అందుకే ఇంగ్లీష్ వాడుతున్నాం.',
+    callTxt:'కిసాన్ కాల్ సెంటర్ (ఉచితం)', run:'నడుస్తోంది', doneS:'పూర్తయింది', close:'మూసివేయండి', welcome:'SmartKisan కు స్వాగతం', choose:'మీ భాషను ఎంచుకోండి', lng:'తె / EN'
+  }
+};
+const PRICES = [[7150, 1], [2180, -1], [7400, 1], [1350, -1]];
+const WX = [[32,'sun'],[33,'sun'],[31,'cloud'],[27,'rain'],[26,'rain']];
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e) {} } };
+
+const S = {
+  lang: store.get('sk-lang') || null, tab: 'home',
+  moist: 28, temp: 31, hum: 62, last: 0,
+  hist: [36, 33, 30, 35, 32, 29],
+  pump: false, left: 0, runDone: false,
+  scan: 'idle', result: null, img: null,
+  alertOn: false, alertAt: 2400
+};
+const t = k => T[S.lang || 'en'][k];
+const $ = id => document.getElementById(id);
+
+const ICON = {
+  home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
+  water:'<path d="M12 2s7 8 7 13a7 7 0 01-14 0c0-5 7-13 7-13z"/>',
+  doctor:'<path d="M5 19C5 9 12 4 21 3c-1 9-6 16-16 16zM4 21l6-6" stroke="currentColor" stroke-width="1.5"/>',
+  prices:'<path d="M4 20V10h3v10zM10.5 20V4h3v16zM17 20v-7h3v7z"/>'
+};
+
+function toast(msg){ const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 2600); }
+
+function moistState(){ return S.moist < 35 ? ['low', 'var(--red)'] : ['ok', 'var(--g)']; }
+
+function header(){
+  const titles = { home: [t('hello'), t('field')], water: [t('irrTitle'), t('irrSub')], doctor: [t('docTitle'), t('docSub')], prices: [t('priceTitle'), t('priceSub')] };
+  const [a, b] = titles[S.tab];
+  const big = S.tab === 'home' ? `<small>${a}</small><h2>${b}</h2>` : `<h2>${a}</h2><small>${b}</small>`;
+  const live = S.tab === 'home' ? `<small style="margin-top:4px"><span class="dot"></span>${t('online')} <span id="lvLast">${S.last}</span> ${t('sAgo')}</small>` : '';
+  $('top').innerHTML = `<div class="row"><div>${big}</div><button class="lang" id="lngBtn" aria-label="Change language">${t('lng')}</button></div>${live}`;
+  $('lngBtn').onclick = () => setLang(S.lang === 'te' ? 'en' : 'te');
+}
+
+function navBar(){
+  $('nav').innerHTML = ['home','water','doctor','prices'].map(k =>
+    `<button data-tab="${k}" ${S.tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t(k)}</button>`).join('');
+  $('nav').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.tab));
+}
+
+function adviceCard(){
+  if (S.pump) return `<div class="card advice run"><div class="k" style="color:#0f3552">${t('advice')}</div><h3>${t('running')}</h3><p style="font-size:13px">${t('runningWhy')}</p>
+    <div class="bar"><span class="lvBar" style="width:${Math.min(100, (S.moist-28)/(42-28)*100)}%"></span></div><button class="btn red" data-act="pump">${t('stop')}</button></div>`;
+  if (S.moist >= 35) return `<div class="card advice ok"><div class="k" style="color:#123d21">${t('advice')}</div><h3>${t('enough')}</h3><p style="font-size:13px">${t('enoughWhy')}</p></div>`;
+  return `<div class="card advice"><div class="k" style="color:#5a4300">${t('advice')}</div><h3>${t('irrigate')}</h3><p style="font-size:13px">${t('irrigateWhy')}</p><button class="btn dark" data-act="pump">${t('start')}</button></div>`;
+}
+
+function viewHome(){
+  const [ms, mc] = moistState();
+  return adviceCard() + `
+  <div class="tiles">
+    <div class="tile"><div class="k">${t('moist')}</div><div class="v" id="lvM" style="color:${mc}">${Math.round(S.moist)}%</div><div class="k" id="lvMs">${t(ms)}</div></div>
+    <div class="tile"><div class="k">${t('temp')}</div><div class="v" id="lvT">${S.temp.toFixed(0)}°C</div><div class="k">${t('normal')}</div></div>
+    <div class="tile"><div class="k">${t('hum')}</div><div class="v" id="lvH">${S.hum.toFixed(0)}%</div><div class="k">${t('normal')}</div></div>
+  </div>
+  <div class="card"><div class="row2" style="margin-bottom:10px"><b>${t('weather')}</b><span class="tag">${t('days5')}</span></div>
+    <div class="wx">${WX.map((w,i)=>`<div>${t('dayN')[i]}<b>${w[0]}°</b><span style="color:${w[1]==='rain'?'var(--blue)':w[1]==='sun'?'#d98e04':'var(--mut)'}">${t(w[1])}</span></div>`).join('')}</div></div>
+  <div class="card"><div class="row2"><div><b>${t('spots')}</b><div class="k">${t('spotsSub')}</div></div><button class="btn" style="width:auto;padding:0 18px;margin:0" data-act="goDoc">${t('scan')}</button></div></div>
+  <p class="sample">${t('sample')}</p>`;
+}
+
+function chart(){
+  const pts = [...S.hist, S.moist];
+  const W = 300, H = 110, y = v => H - 10 - (v - 20) / (50 - 20) * (H - 20);
+  const poly = pts.map((v,i) => `${(i*(W-10)/(pts.length-1)+5).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const last = pts.length - 1;
+  return `<svg viewBox="0 0 ${W} ${H+18}" width="100%" style="margin-top:8px" role="img" aria-label="${t('hist')}">
+    <rect x="0" y="${y(45)}" width="${W}" height="${y(35)-y(45)}" fill="#e6efe3"/>
+    <polyline fill="none" stroke="#1f6b3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${poly}"/>
+    <circle cx="${(last*(W-10)/last+5)}" cy="${y(S.moist)}" r="5" fill="${S.moist<35?'#c2412d':'#1f6b3a'}"/>
+    <g font-size="10" fill="#7b887d">${t('week').map((d,i)=> i%2===0||i===last ? `<text x="${Math.min(W-28, i*(W-10)/last)}" y="${H+14}">${d}</text>` : '').join('')}</g></svg>`;
+}
+
+function viewWater(){
+  const status = S.pump ? `<div class="big" style="color:var(--g)">${t('on')}</div><div class="k">${t('autoStop')} <span id="lvLeft">${S.left}</span> ${t('min')}</div>`
+                        : `<div class="big" style="color:var(--mut)">${t('off')}</div><div class="k">${t('idle')}</div>`;
+  const nowRow = S.pump ? `<span class="up">${t('run')}</span>` : (S.runDone ? `<span class="up">${t('doneS')}</span>` : `<span class="k">${t('waiting')}</span>`);
+  return `
+  <div class="card"><div class="row2"><div><div class="k">${t('pumpStatus')}</div>${status}</div>
+    <button class="switch" role="switch" aria-checked="${S.pump}" aria-label="${t('pumpStatus')}" data-act="pump"></button></div>
+    ${S.pump ? `<div class="bar"><span class="lvBar" style="width:${Math.min(100,(S.moist-28)/(42-28)*100)}%"></span></div>` : ''}</div>
+  <div class="card"><div class="row2"><b>${t('hist')}</b><span class="tag">${t('target')}</span></div><div id="lvChart">${chart()}</div>
+    <div class="k" style="margin-top:4px">${t('moist')}: <b id="lvM2" style="color:${moistState()[1]}">${Math.round(S.moist)}%</b></div></div>
+  <div class="card"><b>${t('sched')}</b><div class="list" style="margin-top:4px">
+    <div class="it"><span>${t('s1')}</span><span class="up">${t('done')}</span></div>
+    <div class="it"><span>${t('s2')}</span>${nowRow}</div>
+    <div class="it"><span>${t('s3')}</span><span class="dn">${t('skipped')}</span></div></div></div>
+  <div class="card" style="background:var(--tint)"><div class="k" style="color:var(--g)">${t('saved')}</div><div class="big" style="color:var(--g)">${t('savedN')}</div><div class="k">${t('savedSub')}</div></div>
+  <p class="sample">${t('sample')}</p>`;
+}
+
+const LEAF_BLAST = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 170"><rect width="330" height="170" fill="#cfe3c4"/><path d="M15 140 C90 30 230 15 320 45 C240 100 120 160 15 140Z" fill="#5f9a3e"/><path d="M15 140 C120 95 220 60 320 45" stroke="#3f7128" stroke-width="3" fill="none"/><g fill="#b98a4a" stroke="#6b4a1e" stroke-width="2"><ellipse cx="120" cy="92" rx="14" ry="6" transform="rotate(-20 120 92)"/><ellipse cx="190" cy="70" rx="12" ry="5" transform="rotate(-15 190 70)"/><ellipse cx="245" cy="78" rx="9" ry="4" transform="rotate(-15 245 78)"/><ellipse cx="160" cy="112" rx="8" ry="4" transform="rotate(-20 160 112)"/></g></svg>');
+const LEAF_OK = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 170"><rect width="330" height="170" fill="#d7ead0"/><path d="M15 140 C90 30 230 15 320 45 C240 100 120 160 15 140Z" fill="#4f9a34"/><path d="M15 140 C120 95 220 60 320 45" stroke="#3a7a22" stroke-width="3" fill="none"/></svg>');
+
+function viewDoctor(){
+  if (S.scan === 'idle') return `
+  <div class="card"><b>${t('spotsSub')}</b>
+    <label class="btn" style="margin-top:12px" tabindex="0" id="camLbl">${t('takePhoto')}<input type="file" accept="image/*" capture="environment" id="cam" hidden></label>
+    <p class="k" style="margin-top:14px">${t('orSample')}</p>
+    <div class="pick"><button data-act="sample" data-v="blast">${t('sampleBlast')}</button><button data-act="sample" data-v="ok">${t('sampleHealthy')}</button></div></div>
+  <p class="sample">${t('demo')}</p>`;
+  const img = `<div style="position:relative"><img class="leaf" src="${S.img}" alt="Leaf photo">${S.scan==='busy'?'<div class="scanline"></div>':''}</div>`;
+  if (S.scan === 'busy') return `<div class="card" style="padding:0;overflow:hidden">${img}<div style="padding:15px"><b>${t('checking')}</b></div></div>`;
+  const sick = S.result === 'blast';
+  return `
+  <div class="card" style="padding:0;overflow:hidden">${img}<div style="padding:15px">
+    <span class="tag" style="${sick?'background:#fde7e3;color:var(--red)':''}">${sick?t('found'):t('healthy')}</span>
+    <h3 style="font-size:20px;margin-top:6px">${sick?t('blast'):t('noDisease')}</h3><div class="k">${t('match')}: ${sick?'92%':'96%'}${sick?' · '+t('stage'):''}</div></div></div>
+  <div class="card"><b>${t('todo')}</b>
+    ${(sick?['b1','b2','b3']:['h1','h2']).map((k,i)=>`<div class="step"><i>${i+1}</i><span>${t(k)}</span></div>`).join('')}
+    <button class="btn" data-act="speak">🔊 ${t('listen')}</button>
+    ${sick?`<button class="btn ghost" data-act="call">${t('call')}</button>`:''}
+    <button class="btn ghost" data-act="rescan">${t('again')}</button></div>
+  <p class="sample">${t('demo')}</p>`;
+}
+
+function viewPrices(){
+  return `
+  <div class="card"><div class="k">${t('paddy')}</div><div class="row2"><div class="big">₹2,310</div><span class="up">▲ ₹40 ${t('wk')}</span></div></div>
+  <div class="card list"><b>${t('yours')}</b>
+    ${t('crops').map((c,i)=>`<div class="it"><span>${c[0]} · ${c[1]}</span><span><b>₹${PRICES[i][0].toLocaleString('en-IN')}</b> <span class="${PRICES[i][1]>0?'up':'dn'}">${PRICES[i][1]>0?'▲':'▼'}</span></span></div>`).join('')}</div>
+  <div class="card" style="background:var(--tint)"><b style="color:var(--g)">${t('tip')}</b><p style="font-size:13.5px;margin-top:3px">${t('tipTxt')}</p></div>
+  <div class="card"><div class="row2"><div><b>${t('alert')}</b><div class="k">${t('alertSub')} ₹${S.alertAt.toLocaleString('en-IN')}</div></div>
+    <button class="switch" role="switch" aria-checked="${S.alertOn}" aria-label="${t('alert')}" data-act="alert"></button></div>
+    <input class="range" type="range" min="2300" max="2600" step="10" value="${S.alertAt}" id="alertRange" aria-label="${t('alertSub')}"></div>
+  <p class="sample">${t('sample')}</p>`;
+}
+
+function render(){
+  document.body.classList.toggle('te', S.lang === 'te');
+  document.documentElement.lang = S.lang === 'te' ? 'te' : 'en';
+  header(); navBar();
+  const v = { home: viewHome, water: viewWater, doctor: viewDoctor, prices: viewPrices }[S.tab]();
+  $('main').innerHTML = v;
+  bind();
+}
+
+function bind(){
+  $('main').querySelectorAll('[data-act]').forEach(el => el.onclick = () => act(el.dataset.act, el.dataset.v));
+  const cam = $('cam');
+  if (cam) {
+    cam.onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => runScan(r.result, 'blast'); r.readAsDataURL(f); };
+    $('camLbl').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cam.click(); } };
+  }
+  const rg = $('alertRange');
+  if (rg) rg.oninput = () => { S.alertAt = +rg.value; const k = rg.closest('.card').querySelector('.k'); k.textContent = `${t('alertSub')} ₹${S.alertAt.toLocaleString('en-IN')}`; };
+}
+
+function live(){
+  const set = (id, v, c) => { const el = $(id); if (el) { el.textContent = v; if (c) el.style.color = c; } };
+  const [ms, mc] = moistState();
+  set('lvLast', S.last); set('lvM', Math.round(S.moist) + '%', mc); set('lvMs', t(ms)); set('lvM2', Math.round(S.moist) + '%', mc);
+  set('lvT', S.temp.toFixed(0) + '°C'); set('lvH', S.hum.toFixed(0) + '%'); set('lvLeft', S.left);
+  document.querySelectorAll('.lvBar').forEach(b => b.style.width = Math.min(100, (S.moist-28)/(42-28)*100) + '%');
+  const ch = $('lvChart'); if (ch) ch.innerHTML = chart();
+}
+
+function go(tab){ S.tab = tab; $('main').scrollTop = 0; render(); }
+
+function runScan(img, result){ S.img = img; S.result = result; S.scan = 'busy'; render(); setTimeout(() => { S.scan = 'done'; if (S.tab === 'doctor') render(); }, 2200); }
+
+function act(a, v){
+  if (a === 'pump') { S.pump ? stopPump(t('pumpOff')) : startPump(); }
+  else if (a === 'goDoc') go('doctor');
+  else if (a === 'sample') runScan(v === 'blast' ? LEAF_BLAST : LEAF_OK, v);
+  else if (a === 'rescan') { S.scan = 'idle'; render(); }
+  else if (a === 'speak') speak();
+  else if (a === 'call') sheet(`<b style="font-size:17px">${t('callTxt')}</b><div class="big" style="color:var(--g);margin:8px 0 4px">1800-180-1551</div><button class="btn" data-close>${t('close')}</button>`);
+  else if (a === 'alert') { S.alertOn = !S.alertOn; toast(S.alertOn ? t('alertOn') : t('alertOff')); render(); }
+}
+
+function startPump(){ S.pump = true; S.left = 25; S.runDone = false; toast(t('pumpOn')); render(); }
+function stopPump(msg){ S.pump = false; S.runDone = true; toast(msg); render(); }
+
+function speak(){
+  try {
+    const sick = S.result === 'blast';
+    const text = [sick ? t('blast') : t('noDisease'), ...(sick ? ['b1','b2','b3'] : ['h1','h2']).map(t)].join('. ');
+    const u = new SpeechSynthesisUtterance(text);
+    const voices = speechSynthesis.getVoices();
+    if (S.lang === 'te') {
+      const tv = voices.find(x => /^te/i.test(x.lang));
+      if (tv) { u.voice = tv; u.lang = tv.lang; }
+      else { toast(t('noVoice')); const en = T.en; u.text = [sick ? en.blast : en.noDisease, ...(sick ? ['b1','b2','b3'] : ['h1','h2']).map(k => en[k])].join('. '); u.lang = 'en-IN'; }
+    } else u.lang = 'en-IN';
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) { toast('Voice is not available here.'); }
+}
+
+function sheet(html){
+  $('overlay').innerHTML = `<div class="sheet"><div>${html}</div></div>`;
+  $('overlay').querySelector('.sheet').onclick = e => { if (e.target.classList.contains('sheet') || e.target.hasAttribute('data-close')) $('overlay').innerHTML = ''; };
+}
+
+function setLang(l){ S.lang = l; store.set('sk-lang', l); $('overlay').innerHTML = ''; render(); }
+
+function onboarding(){
+  $('overlay').innerHTML = `<div class="onb">
+    <svg class="seed" viewBox="0 0 24 24" fill="#ffb627" aria-hidden="true"><path d="M12 22V12M12 12C12 7 8 4 3 4c0 5 4 8 9 8zm0 0c0-5 4-8 9-8 0 5-4 8-9 8z" stroke="#ffb627" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+    <h1>${T.en.welcome}</h1><p>${T.en.choose} · ${T.te.choose}</p>
+    <button data-l="te">తెలుగు</button><button data-l="en">English</button></div>`;
+  $('overlay').querySelectorAll('[data-l]').forEach(b => b.onclick = () => setLang(b.dataset.l));
+}
+
+// simulated sensor: one tick per second; while pumping, one tick = one simulated minute
+setInterval(() => {
+  S.last = (S.last + 1) % 60;
+  if (S.pump) {
+    S.left = Math.max(0, S.left - 1);
+    S.moist = Math.min(44, S.moist + 0.6);
+    if (S.moist >= 42 || S.left === 0) { stopPump(t('autoOff')); return; }
+  } else {
+    if (S.last % 5 === 0) { S.temp += (Math.random() - .5) * .4; S.hum += (Math.random() - .5) * 1; S.moist = Math.max(20, S.moist - (S.runDone ? 0.02 : 0)); }
+  }
+  live();
+}, 1000);
+
+render();
+if (!S.lang) onboarding();
+}
+</script>
+</body>
+</html>
